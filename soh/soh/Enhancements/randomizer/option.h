@@ -211,6 +211,16 @@ class Option {
     uint8_t GetMenuOptionDefault() const;
 
     /**
+     * @brief Set the delayedOption to the currently selected index so it can be restored later.
+     */
+    void SetDelayedOption();
+
+    /**
+     * @brief Restores the delayedOption back to the selected index.
+     */
+    void RestoreDelayedOption();
+
+    /**
      * @brief Set the rando context index for this Option.
      *
      * @param idx the index to set as the selected index.

@@ -82,4 +82,5 @@ void SetCheckSkippedByPlayer(RandomizerCheck rc, bool skipped);
 // check is not available or the age could not be told apart.
 enum : uint8_t { CHECK_AGE_CHILD = 1, CHECK_AGE_ADULT = 2 };
 uint8_t GetCheckReachAges(RandomizerCheck rc);
+int GetStartingShopItem(uint32_t sceneId);
 } // namespace CheckTracker

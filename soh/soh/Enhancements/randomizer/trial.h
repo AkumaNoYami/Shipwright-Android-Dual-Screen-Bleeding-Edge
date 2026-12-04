@@ -34,6 +34,7 @@ class Trials {
     TrialInfo* GetTrial(TrialKey key);
     void SkipAll();
     void RequireAll();
+    void RemoveAllTrials();
     std::vector<TrialInfo*> GetTrialList();
     size_t GetTrialListSize() const;
     void ParseJson(const nlohmann::json& spoilerFileJson);
