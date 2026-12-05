@@ -179,7 +179,7 @@ u8 SohFileSelect_CountVisibleQuests() {
     return count;
 }
 
-const char* SohFileSelect_GetSettingText(uint8_t optionIndex, uint8_t language) {
+const char* SohFileSelect_GetRandomizerSettingText(uint8_t optionIndex, uint8_t language) {
     return RandomizerSettingsMenuText[optionIndex][language].c_str();
 }
 
