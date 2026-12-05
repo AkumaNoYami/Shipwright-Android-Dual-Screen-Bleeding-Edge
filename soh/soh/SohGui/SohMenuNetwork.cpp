@@ -28,6 +28,10 @@ void SohMenu::AddMenuNetwork() {
                                            "network support (\"ENABLE_REMOTE_CONTROL\" build flag).",
               WIDGET_TEXT)
         .Options(TextOptions().Color(Colors::Orange));
+
+    // RegisterAnchorMenu() (soh/Network/Anchor/Menu.cpp) is always compiled in and adds widgets to
+    // "Network" -> "Anchor". The sidebar must exist, otherwise SohMenu::AddWidget throws and the app aborts.
+    AddSidebarEntry("Network", "Anchor", 2);
     return;
 #endif
 
