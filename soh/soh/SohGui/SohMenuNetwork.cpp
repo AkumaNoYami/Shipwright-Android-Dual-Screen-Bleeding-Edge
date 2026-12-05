@@ -9,6 +9,12 @@
 #include <soh/Network/CrowdControl/CrowdControl.h>
 #include "soh/SohGui/UIWidgets.hpp"
 
+// The Android build does not define ENABLE_REMOTE_CONTROL, which hides the whole Network menu
+// (including Archipelago). Enable it here so the Network menu is built on Android as well.
+#if defined(__ANDROID__) && !defined(ENABLE_REMOTE_CONTROL)
+#define ENABLE_REMOTE_CONTROL 1
+#endif
+
 namespace SohGui {
 
 extern std::shared_ptr<SohMenu> mSohMenu;
