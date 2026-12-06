@@ -428,6 +428,15 @@ public class MainActivity extends SDLActivity{
             File targetOtrFile = new File(targetRootFolder, "soh.o2r");
             showSetupProgress("Copying soh.o2r...");
             AssetCopyUtil.copyBundledFile(this, "soh.o2r", targetOtrFile);
+            // Certificate bundle for TLS (wss://) connections, e.g. to archipelago.gg.
+            // Not fatal if it fails: the app starts, only secure Archipelago connections are affected.
+            try {
+                File networkingDir = new File(targetRootFolder, "networking");
+                networkingDir.mkdirs();
+                AssetCopyUtil.copyBundledFile(this, "networking/cacert.pem", new File(networkingDir, "cacert.pem"));
+            } catch (IOException e) {
+                Log.w("setupFiles", "Could not copy cacert.pem", e);
+            }
             // Recorded only once everything is written, so an interrupted copy is redone.
             getSharedPreferences("bundled-assets", MODE_PRIVATE).edit()
                     .putInt("versionCode", BuildConfig.VERSION_CODE).apply();
