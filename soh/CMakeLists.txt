@@ -299,10 +299,10 @@ include(FetchContent)
 add_compile_definitions(ASIO_STANDALONE)
 
 if (CMAKE_SYSTEM_NAME STREQUAL "Android")
-    # The Android NDK has no OpenSSL. Build the websocket layer without TLS:
-    # only ws:// connections are supported, wss:// is not (AP_PREFER_UNENCRYPTED
-    # makes apclientpp try ws:// first when no scheme is given).
-    add_compile_definitions(WSWRAP_NO_SSL AP_PREFER_UNENCRYPTED)
+    # The Android NDK has no OpenSSL of its own. OpenSSL comes from the prefab package
+    # com.android.ndk.thirdparty:openssl (declared in Android/app/build.gradle), so the websocket
+    # layer is built with TLS and wss:// works like on desktop.
+    find_package(openssl REQUIRED CONFIG)
 endif()
 
 if(BUILD_REMOTE_CONTROL)
@@ -909,6 +909,8 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Android")
         EGL
         GLESv2
         SDL2_net::SDL2_net-static
+        openssl::ssl
+        openssl::crypto
     )
 else()
     find_package(SDL2)

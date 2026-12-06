@@ -39,6 +39,8 @@ android {
     compileSdkVersion 31
     buildFeatures {
         buildConfig = true
+        // Prefab lets CMake use the native OpenSSL package declared in dependencies below
+        prefab = true
     }
     defaultConfig {
         if (buildAsApplication) {
@@ -138,6 +140,8 @@ dependencies {
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
     implementation 'org.apache.commons:commons-compress:1.28.0'
     implementation 'org.tukaani:xz:1.12'
+    // Native OpenSSL (prefab package) so the Archipelago client can use wss:// (TLS)
+    implementation 'com.android.ndk.thirdparty:openssl:1.1.1q-beta-1'
     testImplementation 'junit:junit:4.13.2'
 }
 
