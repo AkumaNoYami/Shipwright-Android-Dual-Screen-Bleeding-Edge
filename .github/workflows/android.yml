@@ -38,6 +38,9 @@ jobs:
 
       # Compile cache for the arm64 build: only the C/C++ files that changed are
       # recompiled; everything else comes back from the cache of earlier runs.
+      - name: Provide unzip for ccache-action
+        shell: pwsh
+        run: choco install unzip -y --no-progress
       - name: Restore the Android compile cache (ccache)
         uses: hendrikmuhs/ccache-action@v1.2.23
         with:
