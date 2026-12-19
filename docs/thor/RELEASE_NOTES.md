@@ -8,4 +8,4 @@ First launch fixes.
 
 **New install:** uninstall any other SoH build that uses `com.dishii.soh` (Darkaxt's port for example), this APK is signed with a different key. Your `SOH` folder stays, but back it up. When you allow file access, press Back twice on the Thor to get back to the game. On the Thor, set Autolock to the top screen in the AYN settings.
 
-Tested on my Thor only (fresh install, interrupted copy, launch from the bottom screen, quit from Cocoon). Everything else is in the [README](https://github.com/Dizax-git/Shipwright-Android-Dual-Screen-Bleeding-Edge#readme). The `.sha256` file is the checksum of the APK.
+Tested on my Thor only (fresh install, interrupted copy, launch from the bottom screen, quit from Cocoon). Everything else is in the [README](https://github.com/AkumaNoYami/Shipwright-Android-Dual-Screen-Bleeding-Edge#readme). The `.sha256` file is the checksum of the APK.

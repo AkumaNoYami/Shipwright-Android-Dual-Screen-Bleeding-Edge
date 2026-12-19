@@ -4,13 +4,13 @@ Ship of Harkinian build for the AYN Thor, with a rando tracker on the bottom scr
 
 I play OoT rando on my Thor and I wanted the second screen to actually be useful, so I made this. The game runs on the top screen, and the bottom screen shows your items, a hint map and the list of checks you can do right now (using the rando logic). It uses the game's font and textures, so it doesn't look like an app glued under the game.
 
-Based on SoH 9.3.1 and on Darkaxt's dual screen port.
+Based on SoH 9.3.1 and on Darkaxt's dual screen port. It also includes the Archipelago SoH 1.4.2 client — see [Archipelago on the Thor](docs/thor/ARCHIPELAGO.md).
 
 ![SoH Dual Screen Rando on the AYN Thor](docs/thor/screenshots/hero.jpg)
 
 *Screenshots with the [OoT Reloaded](https://github.com/GhostlyDark/OoT-Reloaded-SoH) HD pack.*
 
-[Download](https://github.com/Dizax-git/Shipwright-Android-Dual-Screen-Bleeding-Edge/releases/latest) · [Install](#install) · [Credits](#credits) · [Français](#français)
+[Download](https://github.com/AkumaNoYami/Shipwright-Android-Dual-Screen-Bleeding-Edge/releases/latest) · [Install](#install) · [Credits](#credits) · [Français](#français)
 
 ## What's on the bottom screen
 
@@ -45,13 +45,14 @@ Touching the bottom screen doesn't take the controls away from the game (on the 
 - Gyro aiming uses the Thor's own sensor (the built-in controller doesn't expose one), with more settings in Settings > Controls
 - Quit really closes the game instead of leaving it in the background
 - Fixed unreadable letters on the title screen and invisible chests with Containers Match Contents (64-bit Android bugs)
+- Archipelago SoH 1.4.2 client, with `ws://` and `wss://` support on Android; menu under **Network > Archipelago** ([details](docs/thor/ARCHIPELAGO.md))
 
 ## Install
 
 You need your own Ocarina of Time ROM. Check that it's supported on [ship.equipment](https://ship.equipment/).
 
 1. If you already have a SoH build with the package `com.dishii.soh` (Darkaxt's port for example), uninstall it first. This one is signed with a different key so Android won't install over it. Your `SOH` folder stays where it is, but back it up anyway.
-2. Download the APK from the [releases](https://github.com/Dizax-git/Shipwright-Android-Dual-Screen-Bleeding-Edge/releases/latest) and install it.
+2. Download the APK from the [releases](https://github.com/AkumaNoYami/Shipwright-Android-Dual-Screen-Bleeding-Edge/releases/latest) and install it.
 3. Start it and allow file access. On the Thor, Back from that settings page lands on the Settings home first: press Back once more to get back to the game, then press OK. The first launch copies its files, a counter shows the progress (v1.0.0 showed a black screen for several minutes instead, just wait). Then tap Yes to pick your ROM (internal storage is in the ☰ menu of the file picker). It builds `oot.o2r` the first time.
 4. On the Thor, set Autolock to the top screen in the AYN settings.
 
@@ -70,7 +71,8 @@ The on-screen touch controls are hidden, the Thor has its own buttons. To bring 
 
 - Android arm64 only. I only tested it on my Thor. Other dual screen handhelds might work if Android sees the second screen as a display.
 - Everything else is regular SoH 9.3.1 (rando, enhancements, mods).
-- This is not official, please don't bother the Harbour Masters or Darkaxt with issues from this build. Open an [issue](https://github.com/Dizax-git/Shipwright-Android-Dual-Screen-Bleeding-Edge/issues) here.
+- For Archipelago, the APWorld must match client **1.4.2**. The bottom-screen tracker uses normal SoH rando logic, so its "available checks" may not match an AP seed.
+- This is not official, please don't bother the Harbour Masters or Darkaxt with issues from this build. Open an [issue](https://github.com/AkumaNoYami/Shipwright-Android-Dual-Screen-Bleeding-Edge/issues) here.
 - I made this with a lot of help from Claude (AI) for the code. I tested everything on my Thor during my own seeds.
 - Building: branch `thor-trackers`, the APK is built by GitHub Actions (`.github/workflows/android.yml`). See the [base port's README](docs/android/BASE-PORT-README.md) and [docs/BUILDING.md](docs/BUILDING.md).
 
@@ -93,6 +95,6 @@ Zelda is Nintendo's. No game data in here.
 
 ## Français
 
-Une version de Ship of Harkinian pour l'AYN Thor, avec un tracker de rando sur l'écran du bas : objets, carte des indices (sans spoil, seulement ce que vous avez lu) et liste des checks faisables maintenant selon la logique du rando. Tout est dans la police du jeu, et tous les noms de checks sont traduits en français.
+Une version de Ship of Harkinian pour l'AYN Thor, avec un tracker de rando sur l'écran du bas : objets, carte des indices (sans spoil, seulement ce que vous avez lu) et liste des checks faisables maintenant selon la logique du rando. Tout est dans la police du jeu, et tous les noms de checks sont traduits en français. Le client Archipelago 1.4.2 est aussi inclus (menu **Network > Archipelago**) ; voir [les notes](docs/thor/ARCHIPELAGO.md).
 
-Pour l'installer : désinstallez d'abord toute autre version qui utilise `com.dishii.soh` (le dossier `SOH` reste, mais faites une copie), installez l'APK de la [release](https://github.com/Dizax-git/Shipwright-Android-Dual-Screen-Bleeding-Edge/releases/latest), autorisez l'accès aux fichiers (sur la Thor, il faut faire Retour deux fois pour revenir au jeu), puis choisissez votre ROM au premier lancement (un compteur montre la copie des fichiers, la mémoire interne est dans le menu ☰ du sélecteur). Sur la Thor, mettez Autolock sur l'écran du haut. Si votre front-end (Cocoon ou autre) lance le jeu sur l'écran du bas, il passe tout seul en haut ; dans Cocoon, réglez quand même le jeu sur l'écran du haut, sinon sa carte de session peut rester affichée après avoir quitté (B pour la fermer). Les commandes tactiles sont cachées : pour les retrouver, Settings > Controls, onglet « Link (P1) » > Touch Controls, décochez « Hide Overlay Toggle Button » puis touchez l'œil. Les réglages sont dans Enhancements > UI.
+Pour l'installer : désinstallez d'abord toute autre version qui utilise `com.dishii.soh` (le dossier `SOH` reste, mais faites une copie), installez l'APK de la [release](https://github.com/AkumaNoYami/Shipwright-Android-Dual-Screen-Bleeding-Edge/releases/latest), autorisez l'accès aux fichiers (sur la Thor, il faut faire Retour deux fois pour revenir au jeu), puis choisissez votre ROM au premier lancement (un compteur montre la copie des fichiers, la mémoire interne est dans le menu ☰ du sélecteur). Sur la Thor, mettez Autolock sur l'écran du haut. Si votre front-end (Cocoon ou autre) lance le jeu sur l'écran du bas, il passe tout seul en haut ; dans Cocoon, réglez quand même le jeu sur l'écran du haut, sinon sa carte de session peut rester affichée après avoir quitté (B pour la fermer). Les commandes tactiles sont cachées : pour les retrouver, Settings > Controls, onglet « Link (P1) » > Touch Controls, décochez « Hide Overlay Toggle Button » puis touchez l'œil. Les réglages sont dans Enhancements > UI.

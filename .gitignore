@@ -468,3 +468,10 @@ local.properties
 
 # ccache directory created in the workspace by hendrikmuhs/ccache-action (CI)
 .ccache/
+
+# Local AYN Thor / Archipelago working files (not part of the source tree)
+/*.txt
+/*.apk
+/*.jks
+/*.keystore
+/cmdline-tools/
