@@ -16,8 +16,10 @@ Android fix in `SohMenuNetwork.cpp` the whole menu would be hidden.
 
 Both `ws://` and `wss://` are compiled in.
 
-- Android gets OpenSSL through the prefab package
-  `com.android.ndk.thirdparty:openssl` declared in `Android/app/build.gradle`.
+- Android gets OpenSSL through the 16 KiB page-aligned prefab package
+  `io.github.ronickg:openssl:3.6.2-3` declared in `Android/app/build.gradle`.
+  The old `com.android.ndk.thirdparty:openssl:1.1.1q-beta-1` package had 4 KiB
+  `PT_LOAD` alignment and failed the APK verification / Google Play 16 KB check.
 - A CA bundle is shipped at `Android/app/src/main/assets/networking/cacert.pem`
   and copied to `SOH/networking/cacert.pem` on first launch.
 - For `wss://archipelago.gg` the bundled bundle is enough. For a private or

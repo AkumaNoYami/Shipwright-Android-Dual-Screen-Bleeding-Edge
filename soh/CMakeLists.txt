@@ -299,9 +299,9 @@ include(FetchContent)
 add_compile_definitions(ASIO_STANDALONE)
 
 if (CMAKE_SYSTEM_NAME STREQUAL "Android")
-    # The Android NDK has no OpenSSL of its own. OpenSSL comes from the prefab package
-    # com.android.ndk.thirdparty:openssl (declared in Android/app/build.gradle), so the websocket
-    # layer is built with TLS and wss:// works like on desktop.
+    # The Android NDK has no OpenSSL of its own. OpenSSL comes from the 16 KiB aligned
+    # prefab package io.github.ronickg:openssl:3.6.2-3 (declared in Android/app/build.gradle),
+    # so the websocket layer is built with TLS and wss:// works like on desktop.
     find_package(openssl REQUIRED CONFIG)
 endif()
 
