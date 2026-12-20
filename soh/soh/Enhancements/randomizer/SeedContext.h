@@ -123,6 +123,8 @@ class Context {
     GetItemEntry GetFinalGIEntry(RandomizerCheck rc, bool checkObtainability = true, GetItemID ogItemId = GI_NONE,
                                  bool spoilAreas = false);
     void AddReceivedArchipelagoItem(const RandomizerGet item);
+    void ClearReceivedArchipelagoItems();
+    size_t GetPendingArchipelagoItemCount() const;
     GetItemEntry GetArchipelagoGIEntry();
     void ParseSpoiler(const char* spoilerFileName);
     void ParseHashIconIndexesJson(const nlohmann::json& spoilerFileJson);

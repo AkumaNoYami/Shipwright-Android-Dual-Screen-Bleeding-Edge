@@ -23,6 +23,7 @@
 #include <fast/Fast3dGui.h>
 #include "soh/Enhancements/randomizer/static_data.h"
 #include "soh/Enhancements/randomizer/SeedContext.h"
+#include "soh/Enhancements/randomizer/hook_handlers.h"
 #include "soh/Enhancements/game-interactor/GameInteractor.h"
 #include "soh/Enhancements/game-interactor/GameInteractor_Hooks.h"
 #include "soh/Enhancements/randomizer/randomizer_check_tracker.h"
@@ -676,30 +677,45 @@ void ArchipelagoClient::OnItemReceived(const ApItem apItem) {
     // Don't queue up any items when we aren't in game
     // Any Items missed this way will get synched when we load the save
     if (!GameInteractor::IsSaveLoaded(true)) {
+        SPDLOG_INFO("[AP] Item '{}' (index {}) received while no save is loaded, will be synced on load",
+                    apItem.itemName, apItem.index);
         return;
     }
 
     // Skip queueing any items we already have
     if (apItem.index < gSaveContext.ship.quest.data.archipelago.lastReceivedItemIndex) {
+        SPDLOG_INFO("[AP] Item '{}' (index {}) skipped, save already has {} items", apItem.itemName, apItem.index,
+                    gSaveContext.ship.quest.data.archipelago.lastReceivedItemIndex);
         return;
     }
+
+    SPDLOG_INFO("[AP] Item '{}' (index {}) queued for delivery", apItem.itemName, apItem.index);
 
     // Add item to the queue
     receiveQueue.push(apItem);
 }
 
 void ArchipelagoClient::QueueItem(const ApItem item) {
-    RandomizerGet RG = Rando::StaticData::itemNameToEnum[item.itemName];
+    const auto itemIt = Rando::StaticData::itemNameToEnum.find(item.itemName);
+    const RandomizerGet RG = itemIt != Rando::StaticData::itemNameToEnum.end() ? itemIt->second : RG_NONE;
     if (RG == RG_NONE) {
+        // Count it as handled, otherwise the saved item index drifts and later items get skipped or duplicated.
+        SPDLOG_ERROR("[AP] Unknown item '{}' (index {}), cannot deliver it", item.itemName, item.index);
+        ArchipelagoConsole_SendMessage(("[ERROR] Unknown item: " + item.itemName).c_str());
+        gSaveContext.ship.quest.data.archipelago.lastReceivedItemIndex++;
         return;
     }
 
-    if (OTRGlobals::Instance->gRandomizer->GetItemObtainabilityFromRandomizerGet(RG) != CAN_OBTAIN) {
-        RG = RG_BLUE_RUPEE;
+    RandomizerGet itemToGive = RG;
+    if (OTRGlobals::Instance->gRandomizer->GetItemObtainabilityFromRandomizerGet(itemToGive) != CAN_OBTAIN) {
+        SPDLOG_INFO("[AP] Item '{}' (index {}) cannot be obtained right now, giving a blue rupee instead",
+                    item.itemName, item.index);
+        itemToGive = RG_BLUE_RUPEE;
     }
 
+    SPDLOG_INFO("[AP] Delivering item '{}' (index {})", item.itemName, item.index);
     itemQueued = true;
-    GameInteractor_ExecuteOnArchipelagoItemReceived(static_cast<int32_t>(RG));
+    GameInteractor_ExecuteOnArchipelagoItemReceived(static_cast<int32_t>(itemToGive));
 }
 
 void ArchipelagoClient::SendGameWon() {
@@ -1632,8 +1648,11 @@ void LoadArchipelagoData() {
 
 void SaveArchipelagoData(const SaveContext& saveContext, int sectionID, bool fullSave) {
     SaveManager::Instance->SaveData("isArchipelago", saveContext.ship.quest.data.archipelago.isArchipelago);
-    SaveManager::Instance->SaveData("lastReceivedItemIndex",
-                                    saveContext.ship.quest.data.archipelago.lastReceivedItemIndex);
+    // Items that are counted as received but not yet handed to the player must not be stored as received,
+    // otherwise they are lost if the game is closed or reloaded before they arrive.
+    const uint32_t pendingItems = RandomizerGetPendingArchipelagoItemCount();
+    const uint32_t lastReceived = saveContext.ship.quest.data.archipelago.lastReceivedItemIndex;
+    SaveManager::Instance->SaveData("lastReceivedItemIndex", pendingItems > lastReceived ? 0 : lastReceived - pendingItems);
 
     SaveManager::Instance->SaveData("roomHash", saveContext.ship.quest.data.archipelago.roomHash);
     SaveManager::Instance->SaveData("slotName", saveContext.ship.quest.data.archipelago.slotName);

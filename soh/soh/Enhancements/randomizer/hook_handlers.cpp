@@ -268,6 +268,15 @@ static std::queue<RandomizerCheck> randomizerQueuedChecks;
 static RandomizerCheck randomizerQueuedCheck = RC_UNKNOWN_CHECK;
 static GetItemEntry randomizerQueuedItemEntry = GET_ITEM_NONE;
 
+uint32_t RandomizerGetPendingArchipelagoItemCount() {
+    // Items still waiting in the Archipelago queue, plus the one currently being handed to the player.
+    uint32_t pending = static_cast<uint32_t>(Rando::Context::GetInstance()->GetPendingArchipelagoItemCount());
+    if (randomizerQueuedCheck == RC_ARCHIPELAGO_RECEIVED_ITEM) {
+        pending++;
+    }
+    return pending;
+}
+
 void CheckTriggers() {
     if (!(gSaveContext.inventory.dungeonItems[SCENE_GANONS_TOWER] & 1) && MeetsGBKRequirements()) {
         SPDLOG_INFO("Queuing RC: RC_GANONS_BOSS_KEY");
@@ -2988,6 +2997,9 @@ static void RandomizerRegisterHooks() {
         randomizerQueuedChecks = std::queue<RandomizerCheck>();
         randomizerQueuedCheck = RC_UNKNOWN_CHECK;
         randomizerQueuedItemEntry = GET_ITEM_NONE;
+        // Keep the Archipelago item queue in sync with randomizerQueuedChecks, otherwise stale entries would be
+        // handed out in place of the items that are queued after the next load.
+        Rando::Context::GetInstance()->ClearReceivedArchipelagoItems();
 
         GameInteractor::Instance->UnregisterGameHook<GameInteractor::OnFlagSet>(onFlagSetHook);
         GameInteractor::Instance->UnregisterGameHook<GameInteractor::OnSceneFlagSet>(onSceneFlagSetHook);

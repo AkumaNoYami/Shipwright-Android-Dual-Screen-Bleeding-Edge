@@ -379,6 +379,14 @@ void Context::AddReceivedArchipelagoItem(const RandomizerGet item) {
     mAPreceiveQueue.emplace(item);
 }
 
+void Context::ClearReceivedArchipelagoItems() {
+    mAPreceiveQueue = {};
+}
+
+size_t Context::GetPendingArchipelagoItemCount() const {
+    return mAPreceiveQueue.size();
+}
+
 GetItemEntry Context::GetArchipelagoGIEntry() {
     if (mAPreceiveQueue.empty()) {
         // Something must have gone wrong here, just give a rupee
