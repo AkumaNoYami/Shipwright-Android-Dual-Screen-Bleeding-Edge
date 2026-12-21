@@ -67,6 +67,12 @@ ArchipelagoClient& ArchipelagoClient::GetInstance() {
     return Client;
 }
 
+// Item names are looked up in the server's data package. It is requested on every connect and can arrive after the
+// first items and scout results (the names then come out as "Unknown", which dropped items on slow connections).
+// Such packets are held back here and handled as soon as the data package is complete.
+static std::list<APClient::NetworkItem> sHeldReceivedItems;
+static std::list<APClient::NetworkItem> sHeldLocationInfo;
+
 bool ArchipelagoClient::StartClient() {
     if (apClient != nullptr) {
         apClient.reset();
@@ -78,6 +84,8 @@ bool ArchipelagoClient::StartClient() {
     password = CVarGetString(CVAR_REMOTE_ARCHIPELAGO("Password"), "");
     locationsScouted = false;
     hintsInitialized = false;
+    sHeldReceivedItems.clear();
+    sHeldLocationInfo.clear();
 
     uuid = ap_get_uuid(Ship::Context::GetPathRelativeToAppDirectory("ap-client-uuid"));
     const std::string cert = Ship::Context::LocateFileAcrossAppDirs("networking/cacert.pem");
@@ -200,7 +208,7 @@ bool ArchipelagoClient::StartClient() {
         }
     });
 
-    apClient->set_items_received_handler([&](const std::list<APClient::NetworkItem>& items) {
+    const auto processReceivedItems = [this](const std::list<APClient::NetworkItem>& items) {
         if (disconnecting) {
             return;
         }
@@ -216,9 +224,9 @@ bool ArchipelagoClient::StartClient() {
             apItem.index = item.index;
             OnItemReceived(apItem);
         }
-    });
+    };
 
-    apClient->set_location_info_handler([&](const std::list<APClient::NetworkItem>& items) {
+    const auto processLocationInfo = [this](const std::list<APClient::NetworkItem>& items) {
         if (disconnecting) {
             return;
         }
@@ -240,7 +248,42 @@ bool ArchipelagoClient::StartClient() {
 
         locationsScouted = true;
         newInitDataReceived();
-    }); // todo maybe move these functions to a lambda, since they don't have to be static anymore
+    };
+
+    apClient->set_items_received_handler([this, processReceivedItems](const std::list<APClient::NetworkItem>& items) {
+        if (!apClient->is_data_package_valid()) {
+            SPDLOG_INFO("[AP] Data package not ready yet, holding back {} received item(s)", items.size());
+            sHeldReceivedItems.insert(sHeldReceivedItems.end(), items.begin(), items.end());
+            return;
+        }
+        processReceivedItems(items);
+    });
+
+    apClient->set_location_info_handler([this, processLocationInfo](const std::list<APClient::NetworkItem>& items) {
+        if (!apClient->is_data_package_valid()) {
+            SPDLOG_INFO("[AP] Data package not ready yet, holding back {} scouted location(s)", items.size());
+            sHeldLocationInfo = items;
+            return;
+        }
+        processLocationInfo(items);
+    });
+
+    apClient->set_data_package_changed_handler(
+        [this, processReceivedItems, processLocationInfo](const nlohmann::json&) {
+            SPDLOG_INFO("[AP] Data package ready, handling {} held item(s) and {} held scout result(s)",
+                        sHeldReceivedItems.size(), sHeldLocationInfo.size());
+            // Scout results first, they set up the placed items before any received item is handled.
+            if (!sHeldLocationInfo.empty()) {
+                const std::list<APClient::NetworkItem> held = std::move(sHeldLocationInfo);
+                sHeldLocationInfo.clear();
+                processLocationInfo(held);
+            }
+            if (!sHeldReceivedItems.empty()) {
+                const std::list<APClient::NetworkItem> held = std::move(sHeldReceivedItems);
+                sHeldReceivedItems.clear();
+                processReceivedItems(held);
+            }
+        });
 
     apClient->set_location_checked_handler([&](const std::list<int64_t> locations) {
         if (disconnecting) {
