@@ -124,6 +124,8 @@ class Context {
                                  bool spoilAreas = false);
     void AddReceivedArchipelagoItem(const RandomizerGet item);
     void ClearReceivedArchipelagoItems();
+    // Archipelago "Kakariko Gate: Open" (the newer SoH base only opens it by starting with the letter)
+    bool IsArchipelagoKakarikoGateOpen() const { return mArchipelagoKakarikoGateOpen; }
     size_t GetPendingArchipelagoItemCount() const;
     GetItemEntry GetArchipelagoGIEntry();
     void ParseSpoiler(const char* spoilerFileName);
@@ -209,6 +211,7 @@ class Context {
     std::shared_ptr<Trials> mTrials;
     std::shared_ptr<Kaleido> mKaleido;
     bool mSeedGenerated = false;
+    bool mArchipelagoKakarikoGateOpen = false;
     bool mSpoilerLoaded = false;
     std::string mHash;
     std::string mSeedString;

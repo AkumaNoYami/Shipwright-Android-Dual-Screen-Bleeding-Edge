@@ -807,6 +807,24 @@ void Context::ParseArchipelagoOptions() {
     mOptions[RSK_SHUFFLE_ZELDAS_LETTER].Set(RO_GENERIC_NO);
     mOptions[RSK_STARTING_ZELDAS_LETTER].Set(slotData["skip_child_zelda"]);
     mOptions[RSK_STARTING_ZELDAS_LULLABY].Set(slotData["skip_child_zelda"]);
+    mArchipelagoKakarikoGateOpen = slotData.contains("kakariko_gate") && slotData["kakariko_gate"] == 1;
+    // Complete Mask Quest: the newer SoH base dropped "Completed"; it now means starting with every mask
+    // (same conversion as the config updater). 1 = completed, 2 = shuffle masks.
+    {
+        const int maskQuest = slotData.contains("complete_mask_quest") && slotData["complete_mask_quest"].is_number()
+                                  ? slotData["complete_mask_quest"].get<int>()
+                                  : 0;
+        const bool completed = maskQuest == 1;
+        mOptions[RSK_STARTING_KEATON_MASK].Set(completed);
+        mOptions[RSK_STARTING_SKULL_MASK].Set(completed);
+        mOptions[RSK_STARTING_SPOOKY_MASK].Set(completed);
+        mOptions[RSK_STARTING_BUNNY_HOOD].Set(completed);
+        mOptions[RSK_STARTING_GORON_MASK].Set(completed);
+        mOptions[RSK_STARTING_ZORA_MASK].Set(completed);
+        mOptions[RSK_STARTING_GERUDO_MASK].Set(completed);
+        mOptions[RSK_STARTING_MASK_OF_TRUTH].Set(completed);
+        mOptions[RSK_SHUFFLE_MASKS].Set(maskQuest >= 1 ? 1 : 0);
+    }
     mOptions[RSK_STARTING_STICKS].Set(slotData["start_with_stick_ammo"]);
     mOptions[RSK_STARTING_NUTS].Set(slotData["start_with_nut_ammo"]);
     mOptions[RSK_STARTING_BEANS].Set(slotData["start_with_magic_beans"]);
@@ -917,6 +935,13 @@ void Context::ParseArchipelagoOptions() {
     uint8_t triforcePieceRequired = slotData["triforce_hunt_pieces_required"];
     mOptions[RSK_TRIFORCE_HUNT_PIECES_TOTAL].Set(triforcePieceTotal);
     mOptions[RSK_WINCON_TRIFORCE_COUNT].Set(triforcePieceRequired);
+    // The win condition check has no item in an Archipelago seed. Give it the Triforce, as the generator does,
+    // otherwise reaching the piece count only hands out a vanilla fallback item and the credits never start.
+    if (triforceHunt) {
+        PlaceItemInLocation(RC_WINCON, RG_TRIFORCE, false, true);
+        // Slaying Ganon is optional now, so it only gives a junk reward.
+        PlaceItemInLocation(RC_GANON, RG_BLUE_RUPEE, false, true);
+    }
     mOptions[RSK_SHUFFLE_BEAN_SOULS].Set(RO_GENERIC_NO);
     mOptions[RSK_SHUFFLE_BOSS_SOULS].Set(slotData["shuffle_boss_souls"]);
     if (slotData["shuffle_fish"] == 0) {

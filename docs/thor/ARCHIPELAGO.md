@@ -36,7 +36,7 @@ A newer or older APWorld can connect but may disagree about items or checks.
 - The **bottom-screen tracker uses the normal SoH rando logic**. It is useful as
   a rough guide, but its "available checks" can differ from an AP seed.
 - Some 1.4.2 options are only approximated on this newer SoH base:
-  - Kakariko gate and "Complete Mask Quest" are ignored;
+  - "Complete Mask Quest" is mapped to starting with every mask;
   - "LACS vanilla" is modelled as the 2-medallion condition;
   - "Skip Child Zelda" starts with Zelda's Letter and Lullaby;
   - "Skip Scarecrow's Song" starts with the song.
